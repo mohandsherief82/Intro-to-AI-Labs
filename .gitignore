@@ -1,6 +1,8 @@
 .venv
 .idea
-.vscode
+**.vscode
+frontend/node_modules/
+**__pycache__**
 
 **.env**
 !.env.example
