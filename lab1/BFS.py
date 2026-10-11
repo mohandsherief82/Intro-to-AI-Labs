@@ -1,77 +1,93 @@
-from collections import deque
-
-GOAL = [[0,1,2],[3,4,5],[6,7,8]]
-
-DIRECTIONS = [(0,-1), (0,1), (-1,0), (1,0)]
-
-parent = [[1,2,5], [3,4,0], [6,7,8]]
+from collections import deque   
 
 
-def findZero(arr:list[list]):
-     for i in range(len(arr)):
-          for j in range(len(arr[0])):
-               if arr[i][j] == 0:
-                    return i, j
-     return -1, -1
-
-def tupleConv(node):
-     return tuple(tuple(row) for row in node)
-
-path = {tupleConv(parent): None}
+class Solve_Puzzle():
+     def __init__(self, parent:list[list]):
+          self.parent = parent
+          self._DIRECTIONS = [(0,-1), (0,1), (-1,0), (1,0)]
+          self._GOAL = [[0,1,2],[3,4,5],[6,7,8]]
 
 
+     def zero_position(self, arr:list[list]):
+
+          for i in range(len(arr)):
+               for j in range(len(arr[0])):
+                    if arr[i][j] == 0:
+                         return i, j
+          return -1, -1
+     
+
+     def find_neighbours(self, node:list[list])->list[list]:
+          neighbours = []
+
+          i, j = self.zero_position(node)
+
+          for (dx, dy) in self._DIRECTIONS:
+               child = [row[:] for row in node]
+               x,y = i+dx, j+dy
+
+               if 0<=x<len(node) and 0<=y<len(node[0]):
+                    child[i][j] = child[x][y]
+                    child[x][y] = 0
+                    neighbours.append(child)
+
+          return neighbours
+
+     def convert_to_tuple(self, node:list[list]):
+          return tuple(tuple(row) for row in node)
 
 
-def findNeighbours(state:list[list]):
-     neighbours = []
+     def print_as_matrix(self, node:list[list]):
+          for row in node:
+               print(list(row))
+               
+          
 
-     i, j = findZero(state)
 
-     for (dx, dy) in DIRECTIONS:
-          child = [row[:] for row in state]
-          x,y = i+dx, j+dy
+     def bfs_algorithem(self):
+          parent = self.parent
 
-          if 0<=x<3 and 0<=y<3:
-               child[i][j] = child[x][y]
-               child[x][y] = 0
-               neighbours.append(child)
+          q = deque([parent])
+          path = {self.convert_to_tuple(parent): None}
 
-     return neighbours
+          while(q):
 
-def printMatr(arr):
-     for row in arr:
-          print(row)
+               node = q.popleft()
+               if node == self._GOAL:
+                    track = []
+                    cur = self.convert_to_tuple(node)
+                    while cur is not None:
+                         track.append(cur)
+                         cur = path[cur]
+                    track.reverse()
+
+                    for i in range(len(track)):
+                         if i == len(track) -1:
+                              self.print_as_matrix(track[i])
+                         else:  
+                              self.print_as_matrix(track[i])
+                              print('    ↓')
+                    break
+
+               for neighbour in self.find_neighbours(node):
+                    key = self.convert_to_tuple(neighbour)
+                    if key not in path:
+                         path[key] = self.convert_to_tuple(node)
+                         q.append(neighbour)
+
+          else:
+               print("No solution")   
+
+
+if __name__ == "__main__":
+
+     print("Enter the intial state")
+
+     nums = []
+     while len(nums) < 9:
+          nums += map(int, input().split())
+
+     parent = [nums[0:3], nums[3:6], nums[6:9]]
      print()
 
-seen = []
-
-seen.append(parent)
-
-q = deque()
-
-q.append(parent)
-
-
-while(q):
-
-     node = q.popleft()
-     if node == GOAL:
-          track = []
-          cur = tupleConv(node)
-          while cur is not None:
-               track.append(cur)
-               cur = path[cur]
-          track.reverse()
-
-          for state in track:
-               printMatr(state)
-          break
-
-     for neighbour in findNeighbours(node):
-          key = tupleConv(neighbour)
-          if key not in path:
-               path[key] = tupleConv(node)
-               q.append(neighbour)
-
-else:
-     print("No solution")   
+     Solve_Puzzle(parent).bfs_algorithem()
