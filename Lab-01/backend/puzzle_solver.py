@@ -129,7 +129,7 @@ class PuzzleSolver:
         # TODO: Implement the DFS algorithm.
         pass
 
-    def __dls(self, board, limit):
+    def __dls(self, board, depth, limit, path_dict, visited):
         # TODO: Implement the DLS algorithm.
         pass
 
@@ -141,7 +141,10 @@ class PuzzleSolver:
         limit = 0
 
         while True:
-            result, path_tracker = self.__dls(board, limit)
+            path_dict = {self.convert_to_tuple(board): None}
+            visited = {self.convert_to_tuple(board)}
+
+            result, path_tracker = self.__dls(board, 0, limit, path_dict, visited)
 
             if result == "FOUND":
                 print("Solved")
