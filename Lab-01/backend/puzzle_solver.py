@@ -75,6 +75,11 @@ class PuzzleSolver:
 
     @staticmethod
     def parse_board_string(board_str: str) -> list[list[int]]:
+        """
+        Parses the given board from frontend
+        :param board_str: a string that contains the board state using ',' as item separators and '|' as row separators.
+        :return: the board as a 2D array that the solver can use.
+        """
         rows = board_str.strip().split('|')
 
         if len(rows) != 3:
@@ -98,6 +103,17 @@ class PuzzleSolver:
             raise ValueError("Invalid board values: Must contain numbers 0 through 8 exactly once")
 
         return matrix
+
+
+    @staticmethod
+    def path_parser(parent_state: list[list[int]], child_state: list[list[int]]) -> str:
+        """
+        Translates the final path dict to a pre-determined strings representing the different possible moves
+        :param parent_state:
+        :param child_state:
+        :return:
+        """
+        pass
 
 
     def bfs(self, board):
