@@ -1,5 +1,6 @@
 from collections import deque
 from sys import path
+from unittest import result
 
 
 class PuzzleSolver:
@@ -130,8 +131,30 @@ class PuzzleSolver:
         pass
 
     def __dls(self, board, depth, limit, path_dict, visited) -> bool:
-        # TODO: Implement the DLS algorithm.
-        pass
+        if board == self._GOAL:
+            return True
+        elif depth == limit:
+            return False
+
+        board_tuple = self.convert_to_tuple(board)
+
+        i, j = self.zero_position(board)
+
+        for neighbour, x, y in self.find_neighbours(board, i, j):
+            neighbour_tuple = self.convert_to_tuple(neighbour)
+
+            if neighbour_tuple not in visited:
+                visited.add(neighbour_tuple)
+                path_dict[neighbour_tuple] = board_tuple
+
+                found_solution = self.__dls(neighbour, depth + 1, limit, path_dict, visited)
+
+                if found_solution:
+                    return True
+
+                visited.remove(neighbour_tuple)
+
+        return False
 
     def ids(self, board) -> dict:
         if not self.solvable(board):
@@ -144,9 +167,9 @@ class PuzzleSolver:
             path_dict = {self.convert_to_tuple(board): None}
             visited = {self.convert_to_tuple(board)}
 
-            result = self.__dls(board, 0, limit, path_dict, visited)
+            found_solution = self.__dls(board, 0, limit, path_dict, visited)
 
-            if result:
+            if found_solution:
                 print("Solved")
 
                 return path_dict
