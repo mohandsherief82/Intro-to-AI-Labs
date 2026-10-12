@@ -1,4 +1,5 @@
 from collections import deque
+from sys import path
 
 
 class PuzzleSolver:
@@ -128,9 +129,27 @@ class PuzzleSolver:
         # TODO: Implement the DFS algorithm.
         pass
 
-    def ids(self, board):
-        # TODO: Implement the IDS algorithm.
+    def __dls(self, board, limit):
+        # TODO: Implement the DLS algorithm.
         pass
+
+    def ids(self, board):
+        if not self.solvable(board):
+            print("Not solvable")
+            return
+
+        limit = 0
+
+        while True:
+            result, path_tracker = self.__dls(board, limit)
+
+            if result == "FOUND":
+                print("Solved")
+                break
+
+            limit += 1
+
+        return path_tracker
 
     def a_star(self, board):
         # TODO: Implement the A* algorithm.
