@@ -126,11 +126,22 @@ class PuzzleSolver:
                     path[key] = parent_value
                     q.append((neighbour, x, y))
 
+
     def dfs(self, board):
         # TODO: Implement the DFS algorithm.
         pass
 
+
     def __dls(self, board, depth, limit, path_dict, visited) -> bool:
+        """
+        Performs a depth limited search recursively on a given node
+        :param board:
+        :param depth: the current depth we are at.
+        :param limit: the depth limit we aim to stop at.
+        :param path_dict: a hash table that keeps track of the path via tuples(immutable).
+        :param visited: a dictionary that contains the tuple representation of all tables.
+        :return: boolean flag that indicates whether a solution is available in the path_dict table or not.
+        """
         if board == self._GOAL:
             return True
         elif depth == limit:
@@ -156,18 +167,24 @@ class PuzzleSolver:
 
         return False
 
-    def ids(self, board) -> dict:
-        if not self.solvable(board):
+
+    def ids(self, initial_board) -> dict:
+        """
+        Performs the iterative deepening search algorithm using the DLS algorithm and increasing the search limit each iteration.
+        :param initial_board: the initial state of the board
+        :return: the dictionary of the shortest path found.
+        """
+        if not self.solvable(initial_board):
             print("Not solvable")
             return None
 
         limit = 0
 
         while True:
-            path_dict = {self.convert_to_tuple(board): None}
-            visited = {self.convert_to_tuple(board)}
+            path_dict = {self.convert_to_tuple(initial_board): None}
+            visited = {self.convert_to_tuple(initial_board)}
 
-            found_solution = self.__dls(board, 0, limit, path_dict, visited)
+            found_solution = self.__dls(initial_board, 0, limit, path_dict, visited)
 
             if found_solution:
                 print("Solved")
@@ -175,6 +192,7 @@ class PuzzleSolver:
                 return path_dict
 
             limit += 1
+
 
     def a_star(self, board):
         # TODO: Implement the A* algorithm.
