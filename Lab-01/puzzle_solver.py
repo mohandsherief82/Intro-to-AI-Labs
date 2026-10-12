@@ -111,10 +111,13 @@ class PuzzleSolver:
                     q.append((neighbour, x, y))
 
     def dfs(self):
+        # TODO: Implement the DFS algorithm.
         pass
 
     def ids(self):
+        # TODO: Implement the IDS algorithm.
         pass
 
     def a_star(self):
+        # TODO: Implement the A* algorithm.
         pass
