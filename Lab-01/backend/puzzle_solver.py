@@ -73,6 +73,33 @@ class PuzzleSolver:
         return inversion_needed % 2 == 0
 
 
+    @staticmethod
+    def parse_board_string(board_str: str) -> list[list[int]]:
+        rows = board_str.strip().split('|')
+
+        if len(rows) != 3:
+            raise ValueError("Invalid board format: Must have exactly 3 rows.")
+
+        matrix = []
+        flattened = []
+
+        for r in rows:
+            vals = r.split(',')
+
+            if len(vals) != 3:
+                raise ValueError("Invalid board format: Each row must have 3 ints")
+
+            row_ints = [int(v.strip()) for v in vals]
+
+            matrix.append(row_ints)
+            flattened.extend(row_ints)
+
+        if sorted(flattened) != list(range(9)):
+            raise ValueError("Invalid board values: Must contain numbers 0 through 8 exactly once")
+
+        return matrix
+
+
     def bfs(self, board):
         """
         it runs by exploring level by level,
