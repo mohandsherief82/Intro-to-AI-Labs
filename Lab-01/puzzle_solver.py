@@ -8,7 +8,9 @@ class PuzzleSolver:
         self._DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
         self._GOAL = [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
 
-    def zero_position(self, arr: list[list]):
+
+    @staticmethod
+    def zero_position(arr: list[list]):
         """
         to get the index of zero element
         """
@@ -20,6 +22,18 @@ class PuzzleSolver:
                     return i, j
 
         return -1, -1
+
+
+    @staticmethod
+    def convert_to_tuple(node: list[list]):
+        return tuple(tuple(row) for row in node)
+
+
+    @staticmethod
+    def print_as_matrix(node: list[list]):
+        for row in node:
+            print(list(row))
+
 
     def find_neighbours(self, node: list[list], i, j) -> list[list]:
         """
@@ -39,14 +53,15 @@ class PuzzleSolver:
 
         return neighbours
 
-    def solvable(self, parent):
+
+    def solvable(self):
         """
         the puzzle can only be solved if number of inversion needed is even
         (number of inversion is th number of bigger elements precedes smaller ones)
         """
         inversion_needed = 0
 
-        flatten_parent = [ele for row in parent for ele in row if ele != 0]
+        flatten_parent = [ele for row in self.initial_state for ele in row if ele != 0]
         size = len(flatten_parent)
 
         for i in range(size):
@@ -56,14 +71,6 @@ class PuzzleSolver:
 
         return inversion_needed % 2 == 0
 
-    @staticmethod
-    def convert_to_tuple(node: list[list]):
-        return tuple(tuple(row) for row in node)
-
-    @staticmethod
-    def print_as_matrix(node: list[list]):
-        for row in node:
-            print(list(row))
 
     def bfs(self):
         """
@@ -88,24 +95,32 @@ class PuzzleSolver:
         while (q):
 
             node, i, j = q.popleft()
+
             if node == self._GOAL:
                 track = []
                 cur = self.convert_to_tuple(node)
+
                 while cur is not None:
                     track.append(cur)
                     cur = path[cur]
+
                 track.reverse()
 
                 for k in range(len(track)):
                     self.print_as_matrix(track[k])
+
                     if k != len(track) - 1:
                         print('    ↓')
+
                 print(f"total cost = {len(track) - 1}")
+
                 break
 
             parent_value = self.convert_to_tuple(node)
+
             for neighbour, x, y in self.find_neighbours(node, i, j):
                 key = self.convert_to_tuple(neighbour)
+
                 if key not in path:
                     path[key] = parent_value
                     q.append((neighbour, x, y))
