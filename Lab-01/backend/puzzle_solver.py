@@ -129,14 +129,14 @@ class PuzzleSolver:
         # TODO: Implement the DFS algorithm.
         pass
 
-    def __dls(self, board, depth, limit, path_dict, visited):
+    def __dls(self, board, depth, limit, path_dict, visited) -> bool:
         # TODO: Implement the DLS algorithm.
         pass
 
-    def ids(self, board):
+    def ids(self, board) -> dict:
         if not self.solvable(board):
             print("Not solvable")
-            return
+            return None
 
         limit = 0
 
@@ -144,15 +144,14 @@ class PuzzleSolver:
             path_dict = {self.convert_to_tuple(board): None}
             visited = {self.convert_to_tuple(board)}
 
-            result, path_tracker = self.__dls(board, 0, limit, path_dict, visited)
+            result = self.__dls(board, 0, limit, path_dict, visited)
 
-            if result == "FOUND":
+            if result:
                 print("Solved")
-                break
+
+                return path_dict
 
             limit += 1
-
-        return path_tracker
 
     def a_star(self, board):
         # TODO: Implement the A* algorithm.
