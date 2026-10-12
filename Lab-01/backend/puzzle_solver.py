@@ -124,6 +124,7 @@ class PuzzleSolver:
                     path[key] = parent_value
                     q.append((neighbour, x, y))
 
+
     def dfs(self, board):
         # TODO: Implement the DFS algorithm.
         pass
