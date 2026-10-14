@@ -1,4 +1,6 @@
 from collections import deque
+import heapq
+
 from math import sqrt
 
 from enum import StrEnum
@@ -182,7 +184,8 @@ class PuzzleSolver:
 
     def ids(self, initial_board) -> dict:
         """
-        Performs the iterative deepening search algorithm using the DLS algorithm and increasing the search limit each iteration.
+        Performs the iterative deepening search algorithm using the DLS algorithm
+        and increasing the search limit each iteration.
         :param initial_board: the initial state of the board
         :return: the dictionary of the shortest path found.
         """
@@ -247,8 +250,13 @@ class PuzzleSolver:
 
         return heuristic_value
 
-
     def a_star(self, initial_board, heuristicType: HeuristicType):
+        """
+        Performs the A* search algorithm using Manhattan or Euclidean distance heuristic.
+        :param initial_board: the initial state of the board.
+        :param heuristicType: determines the type of heuristic used for the algorithm.
+        :return: the dictionary of the shortest path found.
+        """
         if not self.solvable(initial_board):
             print("Not solvable")
             return None
@@ -262,5 +270,40 @@ class PuzzleSolver:
         else:
             raise ValueError("Invalid heuristic type, can't compute algorithm.")
 
-        # TODO: Implement the A* algorithm.
-        pass
+        initial_tuple = self.convert_to_tuple(initial_board)
+        i, j = self.zero_position(initial_board)
+
+        # Priority queue stores tuples of: (f_cost, g_cost, board, zero_row, zero_col)
+        h_val = heuristic_function(initial_board)
+        pq = [(h_val, 0, initial_board, i, j)]
+
+        # Track g_costs for visited states to find shorter paths if found
+        g_costs = {initial_tuple: 0}
+        path = {initial_tuple: None}
+
+        while pq:
+            f, g, node, r, c = heapq.heappop(pq)
+            node_tuple = self.convert_to_tuple(node)
+
+            if node == self._GOAL:
+                print("Solved")
+
+                return path
+
+            # Skip if we already have a better path.
+            if g > g_costs.get(node_tuple, float('inf')):
+                continue
+
+            for neighbour, x, y in self.find_neighbours(node, r, c):
+                neighbour_tuple = self.convert_to_tuple(neighbour)
+                new_g = g + 1
+
+                # Adds better path to the priority queue
+                if new_g < g_costs.get(neighbour_tuple, float('inf')):
+                    g_costs[neighbour_tuple] = new_g
+                    path[neighbour_tuple] = node_tuple
+
+                    f_cost = new_g + heuristic_function(neighbour)
+                    heapq.heappush(pq, (f_cost, new_g, neighbour, x, y))
+
+        return None
