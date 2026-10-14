@@ -1,6 +1,14 @@
 from collections import deque
 from math import sqrt
 
+from enum import StrEnum
+
+
+class HeuristicType(StrEnum):
+    MANHATTAN_DISTANCE = "MANHATTAN"
+    EUCLIDEAN_DISTANCE = "EUCLIDEAN"
+
+
 class PuzzleSolver:
     def __init__(self):
         self._DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
@@ -233,15 +241,26 @@ class PuzzleSolver:
                 # reaching the final goal.
                 x, y = self.__goal_positions[board[row][col]]
 
+                # The square root here ensures optimality, by forcing the straight line distance
+                # and its definition to the heuristic.
                 heuristic_value += sqrt(abs(x - row) ** 2 + abs(y - col) ** 2)
 
         return heuristic_value
 
 
-    def a_star(self, initial_board):
+    def a_star(self, initial_board, heuristicType: HeuristicType):
         if not self.solvable(initial_board):
             print("Not solvable")
             return None
+
+        heuristic_function = None
+
+        if heuristicType == HeuristicType.MANHATTAN_DISTANCE:
+            heuristic_function = self.__manhattan_distance
+        elif heuristicType == HeuristicType.EUCLIDEAN_DISTANCE:
+            heuristic_function = self.__euclidean_distance
+        else:
+            raise ValueError("Invalid heuristic type, can't compute algorithm.")
 
         # TODO: Implement the A* algorithm.
         pass
