@@ -8,6 +8,12 @@ class PuzzleSolver:
         self._DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
         self._GOAL = [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
 
+        self.__goal_positions = {}
+
+        for r, row in enumerate(self._GOAL):
+            for c, val in enumerate(row):
+                self.__goal_positions[val] = (r, c)
+
 
     @staticmethod
     def zero_position(arr: list[list]):
@@ -194,6 +200,33 @@ class PuzzleSolver:
             limit += 1
 
 
-    def a_star(self, board):
+    def __manhattan_distance(self, board):
+        """
+        Calculates the Manhattan distance between each value in current board and the goal board
+        :param board: current state board
+        :return: an integer representing the distance between current board and goal states.
+        """
+        heuristic_value = 0
+
+        for row in range(3):
+            for col in range(3):
+                # Didn't exclude zero as it is position is an important part of
+                # reaching the final goal.
+                x, y = self.__goal_positions[board[row][col]]
+
+                heuristic_value += abs(x - row) + abs(y - col)
+
+        return heuristic_value
+
+
+    def __euclidean_distance(self, board):
+        pass
+
+
+    def a_star(self, initial_board):
+        if not self.solvable(initial_board):
+            print("Not solvable")
+            return None
+
         # TODO: Implement the A* algorithm.
         pass
