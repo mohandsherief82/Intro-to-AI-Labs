@@ -1,7 +1,5 @@
 from collections import deque
-from sys import path
-from unittest import result
-
+from math import sqrt
 
 class PuzzleSolver:
     def __init__(self):
@@ -204,7 +202,8 @@ class PuzzleSolver:
         """
         Calculates the Manhattan distance between each value in current board and the goal board
         :param board: current state board
-        :return: an integer representing the distance between current board and goal states.
+        :return: an integer representing the Manhattan distance between current
+            board and goal states.
         """
         heuristic_value = 0
 
@@ -220,7 +219,23 @@ class PuzzleSolver:
 
 
     def __euclidean_distance(self, board):
-        pass
+        """
+        Calculates the Euclidean distance between each value in current board and the goal board
+        :param board: current state board
+        :return: a floating point representing the Euclidean distance between current
+            board and goal states.
+        """
+        heuristic_value = 0
+
+        for row in range(3):
+            for col in range(3):
+                # Didn't exclude zero as it is position is an important part of
+                # reaching the final goal.
+                x, y = self.__goal_positions[board[row][col]]
+
+                heuristic_value += sqrt(abs(x - row) ** 2 + abs(y - col) ** 2)
+
+        return heuristic_value
 
 
     def a_star(self, initial_board):
