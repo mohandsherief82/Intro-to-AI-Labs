@@ -1,6 +1,9 @@
 from enum import Enum
 from pydantic import BaseModel, Field
 
+from typing import Optional
+from puzzle_solver import HeuristicType
+
 
 class AlgorithmType(str, Enum):
     """
@@ -21,6 +24,13 @@ class PuzzleRequest(BaseModel):
     """
     board_string: str = Field(..., description="Board as string e.g., '1,2,3|4,5,6|7,8,0'")
     algorithm: AlgorithmType = Field(..., description="Algorithm to run: bfs, dfs, ids, astar")
+    heuristic: Optional[HeuristicType]
+
+
+class Stats(BaseModel):
+    nodes_expanded: int
+    time_ms: float
+    path_length: int
 
 
 class PuzzleResponse(BaseModel):
@@ -33,3 +43,7 @@ class PuzzleResponse(BaseModel):
         ...,
         description="Sequence of directional move tokens (UP, DOWN, LEFT, RIGHT) required to solve the puzzle"
     )
+    stats: Stats
+
+class SolveError(BaseModel):
+    detail: str

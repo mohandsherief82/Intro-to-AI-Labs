@@ -20,3 +20,6 @@ dev: ## Run both backend and frontend concurrently (Ctrl+C kills both)
 	cd Lab-01/backend && uv run uvicorn main:app --reload --port 8000 & \
 	npm --prefix Lab-01/frontend start & \
 	wait
+
+test: ## run test file to test each algorithem 
+	cd Lab-01/backend && uv run test.py
