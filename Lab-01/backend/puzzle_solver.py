@@ -224,7 +224,7 @@ class PuzzleSolver:
             if found_solution:
                 print("Solved")
 
-                return path_dict
+                return path_dict, stats['nodes_expanded']
 
             limit += 1
 

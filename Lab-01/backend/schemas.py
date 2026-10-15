@@ -9,10 +9,10 @@ class AlgorithmType(str, Enum):
     """
     Represents the allowed search algorithms supported by our puzzle solver.
     """
-    BFS = "bfs"
-    DFS = "dfs"
-    IDS = "ids"
-    ASTAR = "astar"
+    BFS = "BFS"
+    DFS = "DFS"
+    IDS = "IDS"
+    ASTAR = "ASTAR"
 
 
 class SolveRequest(BaseModel):
@@ -23,13 +23,15 @@ class SolveRequest(BaseModel):
     :attr algorithm (AlgorithmType): the chosen search algorithm by the user on the frontend.
     """
     board: List[List[int]] = Field(..., description="Board a 2d array")
-    algorithm: AlgorithmType = Field(..., description="Algorithm to run: bfs, dfs, ids, astar")
+    algorithm: AlgorithmType = Field(..., description="Algorithm to run: BFS, DFS, IDS, ASTAR")
     heuristic: Optional[HeuristicType]
 
 
 class Stats(BaseModel):
     nodes_expanded: int
     time_ms: float
+    peak_memory_mb: float
+    final_memory: float
     path_length: int
 
 
