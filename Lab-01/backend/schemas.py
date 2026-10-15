@@ -39,7 +39,7 @@ class SolveResponse(BaseModel):
 
     :attr moves (list[str]): an ordered list of directional movement strings.
     """
-    moves: list[str] = Field(
+    moves: List[List[List[int]]] = Field(
         ...,
         description="Sequence of directional move tokens (UP, DOWN, LEFT, RIGHT) required to solve the puzzle"
     )
