@@ -87,49 +87,6 @@ class PuzzleSolver:
         return inversion_needed % 2 == 0
 
 
-    @staticmethod
-    def parse_board_string(board_str: str) -> list[list[int]]:
-        """
-        Parses the given board from frontend
-        :param board_str: a string that contains the board state using ',' as item separators and '|' as row separators.
-        :return: the board as a 2D array that the solver can use.
-        """
-        rows = board_str.strip().split('|')
-
-        if len(rows) != 3:
-            raise ValueError("Invalid board format: Must have exactly 3 rows.")
-
-        matrix = []
-        flattened = []
-
-        for r in rows:
-            vals = r.split(',')
-
-            if len(vals) != 3:
-                raise ValueError("Invalid board format: Each row must have 3 ints")
-
-            row_ints = [int(v.strip()) for v in vals]
-
-            matrix.append(row_ints)
-            flattened.extend(row_ints)
-
-        if sorted(flattened) != list(range(9)):
-            raise ValueError("Invalid board values: Must contain numbers 0 through 8 exactly once")
-
-        return matrix
-
-
-    @staticmethod
-    def path_parser(parent_state: list[list[int]], child_state: list[list[int]]) -> str:
-        """
-        Translates the final path dict to a pre-determined strings representing the different possible moves
-        :param parent_state:
-        :param child_state:
-        :return:
-        """
-        pass
-
-
     def bfs(self, board):
         """
         it runs by exploring level by level,
@@ -140,10 +97,6 @@ class PuzzleSolver:
         the value to keep track of the path
         """
         parent = board
-
-        if not self.solvable(parent):
-            print("Not solvable")
-            return
 
         i, j = self.zero_position(parent)
 
@@ -189,12 +142,7 @@ class PuzzleSolver:
         it runs by exploring max depth, using stack to visit the last
         neighbour of the node to traverse by depth
         """
-
         parent = board
-
-        if not self.solvable(parent):
-            print("Not solvable")
-            return
 
         i, j = self.zero_position(parent)
 
@@ -239,7 +187,7 @@ class PuzzleSolver:
                         s.append((neighbour, key, x, y))
 
 
-    def __dls(self, board, depth, limit, path_dict, visited) -> bool:
+    def __dls(self, board, depth, limit, path_dict, visited, stats) -> bool:
         """
         Performs a depth limited search recursively on a given node
         :param board:
@@ -247,6 +195,7 @@ class PuzzleSolver:
         :param limit: the depth limit we aim to stop at.
         :param path_dict: a hash table that keeps track of the path via tuples(immutable).
         :param visited: a dictionary that contains the tuple representation of all tables.
+        :param stats: a dict containing some important variables to track like the nodes expanded
         :return: boolean flag that indicates whether a solution is available in the path_dict table or not.
         """
         if board == self._GOAL:
@@ -265,7 +214,9 @@ class PuzzleSolver:
                 visited.add(neighbour_tuple)
                 path_dict[neighbour_tuple] = board_tuple
 
-                found_solution = self.__dls(neighbour, depth + 1, limit, path_dict, visited)
+                stats["nodes_expanded"] += 1
+
+                found_solution = self.__dls(neighbour, depth + 1, limit, path_dict, visited, stats)
 
                 if found_solution:
                     return True
@@ -282,17 +233,15 @@ class PuzzleSolver:
         :param initial_board: the initial state of the board
         :return: the dictionary of the shortest path found.
         """
-        if not self.solvable(initial_board):
-            print("Not solvable")
-            return None
-
         limit = 0
+
+        stats = {"nodes_expanded": 0}
 
         while True:
             path_dict = {self.convert_to_tuple(initial_board): None}
             visited = {self.convert_to_tuple(initial_board)}
 
-            found_solution = self.__dls(initial_board, 0, limit, path_dict, visited)
+            found_solution = self.__dls(initial_board, 0, limit, path_dict, visited, stats)
 
             if found_solution:
                 print("Solved")
@@ -343,6 +292,7 @@ class PuzzleSolver:
 
         return heuristic_value
 
+
     def a_star(self, initial_board, heuristicType: HeuristicType):
         """
         Performs the A* search algorithm using Manhattan or Euclidean distance heuristic.
@@ -350,10 +300,6 @@ class PuzzleSolver:
         :param heuristicType: determines the type of heuristic used for the algorithm.
         :return: the dictionary of the shortest path found.
         """
-        if not self.solvable(initial_board):
-            print("Not solvable")
-            return None
-
         heuristic_function = None
 
         if heuristicType == HeuristicType.MANHATTAN_DISTANCE:
@@ -374,14 +320,18 @@ class PuzzleSolver:
         g_costs = {initial_tuple: 0}
         path = {initial_tuple: None}
 
+        nodes_expanded = 0
+
         while pq:
             f, g, node, r, c = heapq.heappop(pq)
             node_tuple = self.convert_to_tuple(node)
 
+            nodes_expanded += 1
+
             if node == self._GOAL:
                 print("Solved")
 
-                return path
+                return path, nodes_expanded
 
             # Skip if we already have a better path.
             if g > g_costs.get(node_tuple, float('inf')):
@@ -399,4 +349,4 @@ class PuzzleSolver:
                     f_cost = new_g + heuristic_function(neighbour)
                     heapq.heappush(pq, (f_cost, new_g, neighbour, x, y))
 
-        return None
+        return None, nodes_expanded
