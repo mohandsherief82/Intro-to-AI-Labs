@@ -1,7 +1,7 @@
 from enum import Enum
 from pydantic import BaseModel, Field
 
-from typing import Optional
+from typing import Optional, List
 from puzzle_solver import HeuristicType
 
 
@@ -22,7 +22,7 @@ class SolveRequest(BaseModel):
     :attr board_string (str): a string representation of the initial set up of the board.
     :attr algorithm (AlgorithmType): the chosen search algorithm by the user on the frontend.
     """
-    board_string: str = Field(..., description="Board as string e.g., '1,2,3|4,5,6|7,8,0'")
+    board: List[List[int]] = Field(..., description="Board a 2d array")
     algorithm: AlgorithmType = Field(..., description="Algorithm to run: bfs, dfs, ids, astar")
     heuristic: Optional[HeuristicType]
 
