@@ -82,38 +82,21 @@ class PuzzleSolver:
         """
         parent = board
 
-        if not self.solvable(parent):
-            print("Not solvable")
-            return
-
         i, j = self.zero_position(parent)
 
         q = deque([(parent, i, j)])
         path = {self.convert_to_tuple(parent): None}
 
-        while (q):
+        nodes_expanded = 0
 
+        while q:
             node, i, j = q.popleft()
+            nodes_expanded += 1
 
             if node == self._GOAL:
-                track = []
-                cur = self.convert_to_tuple(node)
+                print("Solved")
 
-                while cur is not None:
-                    track.append(cur)
-                    cur = path[cur]
-
-                track.reverse()
-
-                for k in range(len(track)):
-                    self.print_as_matrix(track[k])
-
-                    if k != len(track) - 1:
-                        print('    ↓')
-
-                print(f"total cost = {len(track) - 1}")
-
-                break
+                return path, nodes_expanded
 
             parent_value = self.convert_to_tuple(node)
 
@@ -123,6 +106,8 @@ class PuzzleSolver:
                 if key not in path:
                     path[key] = parent_value
                     q.append((neighbour, x, y))
+
+        return None, nodes_expanded
 
 
     def dfs(self, board):
