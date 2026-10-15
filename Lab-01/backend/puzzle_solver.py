@@ -103,29 +103,16 @@ class PuzzleSolver:
         q = deque([(parent, i, j)])
         path = {self.convert_to_tuple(parent): None}
 
-        while (q):
+        nodes_expanded = 0
 
+        while q:
             node, i, j = q.popleft()
+            nodes_expanded += 1
 
             if node == self._GOAL:
-                track = []
-                cur = self.convert_to_tuple(node)
+                print("Solved")
 
-                while cur is not None:
-                    track.append(cur)
-                    cur = path[cur]
-
-                track.reverse()
-
-                for k in range(len(track)):
-                    self.print_as_matrix(track[k])
-
-                    if k != len(track) - 1:
-                        print('    ↓')
-
-                print(f"total cost = {len(track) - 1}")
-
-                break
+                return path, nodes_expanded
 
             parent_value = self.convert_to_tuple(node)
 
@@ -135,6 +122,8 @@ class PuzzleSolver:
                 if key not in path:
                     path[key] = parent_value
                     q.append((neighbour, x, y))
+
+        return None, nodes_expanded
 
 
     def dfs(self, board):
@@ -150,9 +139,11 @@ class PuzzleSolver:
         s = deque([(parent,None,  i, j)])
         path = {}
 
-        while (s):
+        nodes_expanded = 0
 
+        while s:
             node, parent_key,  i, j = s.pop()
+            nodes_expanded += 1
 
             key = self.convert_to_tuple(node)
             if key in path:
@@ -161,30 +152,17 @@ class PuzzleSolver:
             path[key] = parent_key
 
             if node == self._GOAL:
-                track = []
-                cur = self.convert_to_tuple(node)
+                print("Solved")
 
-                while cur is not None:
-                    track.append(cur)
-                    cur = path[cur]
-
-                track.reverse()
-
-                for k in range(len(track)):
-                    self.print_as_matrix(track[k])
-
-                    if k != len(track) - 1:
-                        print('    ↓')
-
-                print(f"total cost = {len(track) - 1}")
-
-                break
+                return path, nodes_expanded
 
 
             for neighbour, x, y in reversed(self.find_neighbours(node, i, j)):
                     child_key = self.convert_to_tuple(neighbour)
                     if child_key not in path:
                         s.append((neighbour, key, x, y))
+
+        return None, nodes_expanded
 
 
     def __dls(self, board, depth, limit, path_dict, visited, stats) -> bool:
