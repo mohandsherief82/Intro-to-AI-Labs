@@ -23,25 +23,24 @@ def _run_algorithm(req: SolveRequest):
     start = time.perf_counter()
 
     if req.algorithm == AlgorithmType.BFS:
-        path = _solver.bfs(req.board)
+        path, nodes_expanded = _solver.bfs(req.board)
     elif req.algorithm == AlgorithmType.DFS:
-        path = _solver.dfs(req.board)
+        path, nodes_expanded = _solver.dfs(req.board)
     elif req.algorithm == AlgorithmType.IDS:
-        path = _solver.ids(req.board)
+        path, nodes_expanded = _solver.ids(req.board)
     elif req.algorithm == AlgorithmType.ASTAR:
         if req.heuristic is None:
             raise HTTPException(
                 status_code=400,
                 detail="heuristic is required when algorithm is 'astar'",
             )
-        path = _solver.a_star(req.board, req.heuristic.value)
+        path, nodes_expanded = _solver.a_star(req.board, req.heuristic.value)
     else:
         raise HTTPException(status_code=400, detail=f"Unknown algorithm: {req.algorithm}")
 
     elapsed_ms = (time.perf_counter() - start) * 1000
-    print(len(path))
 
-    return path, 0, elapsed_ms
+    return path, nodes_expanded, elapsed_ms
 
 
 @router.post("/solve", response_model=SolveResponse)
