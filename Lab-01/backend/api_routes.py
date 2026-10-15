@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
 from puzzle_solver import PuzzleSolver
-from schemas import SolveRequest, SolveResponse, AlgorithmType
+from schemas import SolveRequest, SolveResponse, AlgorithmType, Stats
 
 
 # Lab 1 router
@@ -22,19 +22,19 @@ def _run_algorithm(req: SolveRequest):
     """
     start = time.perf_counter()
 
-    if req.algorithm == AlgorithmType.bfs:
+    if req.algorithm == AlgorithmType.BFS:
         path, stats = _solver.bfs(req.board)
-    elif req.algorithm == AlgorithmType.dfs:
+    elif req.algorithm == AlgorithmType.DFS:
         path, stats = _solver.dfs(req.board)
-    elif req.algorithm == AlgorithmType.ids:
+    elif req.algorithm == AlgorithmType.IDS:
         path, stats = _solver.ids(req.board)
-    elif req.algorithm == AlgorithmType.astar:
+    elif req.algorithm == AlgorithmType.ASTAR:
         if req.heuristic is None:
             raise HTTPException(
                 status_code=400,
                 detail="heuristic is required when algorithm is 'astar'",
             )
-        path, stats = _solver.astar(req.board, req.heuristic.value)
+        path, stats = _solver.a_star(req.board, req.heuristic.value)
     else:
         raise HTTPException(status_code=400, detail=f"Unknown algorithm: {req.algorithm}")
 
@@ -44,47 +44,40 @@ def _run_algorithm(req: SolveRequest):
     return path, nodes_expanded, elapsed_ms
 
 
-@router.get("/")
-def puzzle_visualizer(payload: SolveRequest):
-    try:
-        board_matrix = _solver.parse_board_string(payload.board_string)
-    except ValueError as e:
-        raise HTTPException(status_code=400, details=f"Parsing Error: {str(e)}")
+@router.post("/solve", response_model=SolveResponse)
+def solve(req: SolveRequest) -> SolveResponse:
+      if not _solver.solvable(req.board):
+          raise HTTPException(status_code=400, detail="This board configuration is not solvable.")
 
-    if not _solver.solvable(board_matrix):
-        raise HTTPException(
-            status_code=400,
-            detail="This puzzle configuration is mathematically unsolvable (odd inversions)."
-        )
+      path, nodes_expanded, elapsed_ms = _run_algorithm(req)
 
-    if payload.algorithm == AlgorithmType.IDS:
-        path_dict = _solver.ids(board_matrix)
+      return SolveResponse(
+          path=path,
+          stats=Stats(
+              nodes_expanded=nodes_expanded,
+              time_ms=elapsed_ms,
+              path_length=max(len(path) - 1, 0)
+          )
+      )
 
-        if not path_dict:
-            raise HTTPException(status_code=404, detail="No solution found within search limits.")
 
-        goal_tuple = _solver.convert_to_tuple(_solver._GOAL)
+@router.post("/solve/stream")
+def solve_stream(req: SolveRequest):
+    if not _solver.solvable(req.board):
+        raise HTTPException(status_code=400, detail="This board configuration is not solvable.")
 
-        # TODO: Create a path parser to turn a simple path into a moves list
-        # moves = reconstruct_moves_from_path(goal_tuple, path_dict, solver)
+    path, nodes_expanded, elapsed_ms = _run_algorithm(req)
 
-        # return PuzzleResponse(
-        #     moves=moves,
-        #     total_steps=len(moves),
-        #     explored_nodes=len(path_dict)
-        # )
+    def event_source():
+        for board in path:
+            yield f"data: {json.dumps({'board': board})}\n\n"
 
-    elif payload.algorithm == AlgorithmType.BFS:
-        # TODO: Adapt BFS method to return a path_dict similar to IDS
-        raise HTTPException(
-            status_code=501,
-            detail="BFS endpoint wiring is pending path_dict return format update."
-        )
-    elif payload.algorithm == AlgorithmType.DFS:
-        # TODO: Implement the DFS algorithm and add the call here.
-        pass
-    elif payload.algorithm == AlgorithmType.DFS:
-        # TODO: Implement the DFS algorithm and add the call here.
-        pass
+            final_stats = Stats(
+                nodes_expanded=nodes_expanded,
+                time_ms=round(elapsed_ms, 2),
+                path_length=max(len(path) - 1, 0)
+            )
 
-    raise HTTPException(status_code=400, detail="Unsupported algorithm specified.")
+            yield  f"data: {json.dumps({'done': True, 'stats': final_stats.model_dump()})}\n\n"
+
+    return StreamingResponse(event_source(), media_type="text/event-stream")
