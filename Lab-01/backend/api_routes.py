@@ -59,3 +59,25 @@ def solve(req: SolveRequest) -> SolveResponse:
               path_length=max(len(path) - 1, 0)
           )
       )
+
+
+@router.post("/solve/stream")
+def solve_stream(req: SolveRequest):
+    if not _solver.solvable(req.board):
+        raise HTTPException(status_code=400, detail="This board configuration is not solvable.")
+
+    path, nodes_expanded, elapsed_ms = _run_algorithm(req)
+
+    def event_source():
+        for board in path:
+            yield f"data: {json.dumps({'board': board})}\n\n"
+
+            final_stats = Stats(
+                nodes_expanded=nodes_expanded,
+                time_ms=round(elapsed_ms, 2),
+                path_length=max(len(path) - 1, 0)
+            )
+
+            yield  f"data: {json.dumps({'done': True, 'stats': final_stats.model_dump()})}\n\n"
+
+    return StreamingResponse(event_source(), media_type="text/event-stream")
