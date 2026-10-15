@@ -9,7 +9,7 @@ from schemas import SolveRequest, SolveResponse, AlgorithmType, Stats
 
 
 # Lab 1 router
-router = APIRouter(prefix="/", tags=["puzzle"])
+router = APIRouter(prefix="/lab01")
 _solver = PuzzleSolver()
 
 
@@ -23,25 +23,25 @@ def _run_algorithm(req: SolveRequest):
     start = time.perf_counter()
 
     if req.algorithm == AlgorithmType.BFS:
-        path, stats = _solver.bfs(req.board)
+        path = _solver.bfs(req.board)
     elif req.algorithm == AlgorithmType.DFS:
-        path, stats = _solver.dfs(req.board)
+        path = _solver.dfs(req.board)
     elif req.algorithm == AlgorithmType.IDS:
-        path, stats = _solver.ids(req.board)
+        path = _solver.ids(req.board)
     elif req.algorithm == AlgorithmType.ASTAR:
         if req.heuristic is None:
             raise HTTPException(
                 status_code=400,
                 detail="heuristic is required when algorithm is 'astar'",
             )
-        path, stats = _solver.a_star(req.board, req.heuristic.value)
+        path = _solver.a_star(req.board, req.heuristic.value)
     else:
         raise HTTPException(status_code=400, detail=f"Unknown algorithm: {req.algorithm}")
 
     elapsed_ms = (time.perf_counter() - start) * 1000
-    nodes_expanded = stats.get("nodes_expanded", 0) if isinstance(stats, dict) else 0
+    print(len(path))
 
-    return path, nodes_expanded, elapsed_ms
+    return path, 0, elapsed_ms
 
 
 @router.post("/solve", response_model=SolveResponse)
@@ -52,7 +52,7 @@ def solve(req: SolveRequest) -> SolveResponse:
       path, nodes_expanded, elapsed_ms = _run_algorithm(req)
 
       return SolveResponse(
-          path=path,
+          moves=list(path),
           stats=Stats(
               nodes_expanded=nodes_expanded,
               time_ms=elapsed_ms,
