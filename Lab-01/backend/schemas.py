@@ -15,7 +15,7 @@ class AlgorithmType(str, Enum):
     ASTAR = "astar"
 
 
-class PuzzleRequest(BaseModel):
+class SolveRequest(BaseModel):
     """
     Defines the incoming request payload structure required by the solver endpoint.
 
@@ -33,7 +33,7 @@ class Stats(BaseModel):
     path_length: int
 
 
-class PuzzleResponse(BaseModel):
+class SolveResponse(BaseModel):
     """
     Defines the structured response of the puzzle solver to the backend.
 
