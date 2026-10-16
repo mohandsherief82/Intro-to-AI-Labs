@@ -144,9 +144,11 @@ class PuzzleSolver:
         s = deque([(parent,None,  i, j)])
         path = {}
 
-        while (s):
+        nodes_expanded = 0
 
+        while s:
             node, parent_key,  i, j = s.pop()
+            nodes_expanded += 1
 
             key = self.convert_to_tuple(node)
             if key in path:
@@ -155,33 +157,19 @@ class PuzzleSolver:
             path[key] = parent_key
 
             if node == self._GOAL:
-                track = []
-                cur = self.convert_to_tuple(node)
+                print("Solved")
 
-                while cur is not None:
-                    track.append(cur)
-                    cur = path[cur]
-
-                track.reverse()
-
-                for k in range(len(track)):
-                    self.print_as_matrix(track[k])
-
-                    if k != len(track) - 1:
-                        print('    ↓')
-
-                print(f"total cost = {len(track) - 1}")
-
-                break
-
+                return path, nodes_expanded
 
             for neighbour, x, y in reversed(self.find_neighbours(node, i, j)):
                     child_key = self.convert_to_tuple(neighbour)
                     if child_key not in path:
                         s.append((neighbour, key, x, y))
 
+        return None, nodes_expanded
 
-    def __dls(self, board, depth, limit, path_dict, visited) -> bool:
+
+    def __dls(self, board, depth, limit, path_dict, visited, stats) -> bool:
         """
         Performs a depth limited search recursively on a given node
         :param board:
@@ -202,6 +190,7 @@ class PuzzleSolver:
 
         for neighbour, x, y in self.find_neighbours(board, i, j):
             neighbour_tuple = self.convert_to_tuple(neighbour)
+            stats['node_expansion'] += 1
 
             if neighbour_tuple not in visited:
                 visited.add(neighbour_tuple)
@@ -229,17 +218,18 @@ class PuzzleSolver:
             return None
 
         limit = 0
+        stats = {"node_expansion": 0}
 
         while True:
             path_dict = {self.convert_to_tuple(initial_board): None}
             visited = {self.convert_to_tuple(initial_board)}
 
-            found_solution = self.__dls(initial_board, 0, limit, path_dict, visited)
+            found_solution = self.__dls(initial_board, 0, limit, path_dict, visited, stats)
 
             if found_solution:
                 print("Solved")
 
-                return path_dict
+                return path_dict, stats['node_expansion']
 
             limit += 1
 
@@ -285,6 +275,7 @@ class PuzzleSolver:
 
         return heuristic_value
 
+
     def a_star(self, initial_board, heuristicType: HeuristicType):
         """
         Performs the A* search algorithm using Manhattan or Euclidean distance heuristic.
@@ -316,14 +307,18 @@ class PuzzleSolver:
         g_costs = {initial_tuple: 0}
         path = {initial_tuple: None}
 
+        node_expansion = 0
+
         while pq:
             f, g, node, r, c = heapq.heappop(pq)
             node_tuple = self.convert_to_tuple(node)
 
+            node_expansion += 1
+
             if node == self._GOAL:
                 print("Solved")
 
-                return path
+                return path, node_expansion
 
             # Skip if we already have a better path.
             if g > g_costs.get(node_tuple, float('inf')):
@@ -341,4 +336,4 @@ class PuzzleSolver:
                     f_cost = new_g + heuristic_function(neighbour)
                     heapq.heappush(pq, (f_cost, new_g, neighbour, x, y))
 
-        return None
+        return None, node_expansion
