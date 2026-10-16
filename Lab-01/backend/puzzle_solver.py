@@ -1,10 +1,26 @@
 from collections import deque
+import heapq
+
+from math import sqrt
+
+from enum import StrEnum
+
+
+class HeuristicType(StrEnum):
+    MANHATTAN_DISTANCE = "MANHATTAN"
+    EUCLIDEAN_DISTANCE = "EUCLIDEAN"
 
 
 class PuzzleSolver:
     def __init__(self):
         self._DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
         self._GOAL = [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+
+        self.__goal_positions = {}
+
+        for r, row in enumerate(self._GOAL):
+            for c, val in enumerate(row):
+                self.__goal_positions[val] = (r, c)
 
 
     @staticmethod
@@ -114,10 +130,165 @@ class PuzzleSolver:
         # TODO: Implement the DFS algorithm.
         pass
 
-    def ids(self, board):
-        # TODO: Implement the IDS algorithm.
-        pass
 
-    def a_star(self, board):
-        # TODO: Implement the A* algorithm.
-        pass
+    def __dls(self, board, depth, limit, path_dict, visited) -> bool:
+        """
+        Performs a depth limited search recursively on a given node
+        :param board:
+        :param depth: the current depth we are at.
+        :param limit: the depth limit we aim to stop at.
+        :param path_dict: a hash table that keeps track of the path via tuples(immutable).
+        :param visited: a dictionary that contains the tuple representation of all tables.
+        :return: boolean flag that indicates whether a solution is available in the path_dict table or not.
+        """
+        if board == self._GOAL:
+            return True
+        elif depth == limit:
+            return False
+
+        board_tuple = self.convert_to_tuple(board)
+
+        i, j = self.zero_position(board)
+
+        for neighbour, x, y in self.find_neighbours(board, i, j):
+            neighbour_tuple = self.convert_to_tuple(neighbour)
+
+            if neighbour_tuple not in visited:
+                visited.add(neighbour_tuple)
+                path_dict[neighbour_tuple] = board_tuple
+
+                found_solution = self.__dls(neighbour, depth + 1, limit, path_dict, visited)
+
+                if found_solution:
+                    return True
+
+                visited.remove(neighbour_tuple)
+
+        return False
+
+
+    def ids(self, initial_board) -> dict:
+        """
+        Performs the iterative deepening search algorithm using the DLS algorithm
+        and increasing the search limit each iteration.
+        :param initial_board: the initial state of the board
+        :return: the dictionary of the shortest path found.
+        """
+        if not self.solvable(initial_board):
+            print("Not solvable")
+            return None
+
+        limit = 0
+
+        while True:
+            path_dict = {self.convert_to_tuple(initial_board): None}
+            visited = {self.convert_to_tuple(initial_board)}
+
+            found_solution = self.__dls(initial_board, 0, limit, path_dict, visited)
+
+            if found_solution:
+                print("Solved")
+
+                return path_dict
+
+            limit += 1
+
+
+    def __manhattan_distance(self, board):
+        """
+        Calculates the Manhattan distance between each value in current board and the goal board
+        :param board: current state board
+        :return: an integer representing the Manhattan distance between current
+            board and goal states.
+        """
+        heuristic_value = 0
+
+        for row in range(3):
+            for col in range(3):
+                # Didn't exclude zero as it is position is an important part of
+                # reaching the final goal.
+                x, y = self.__goal_positions[board[row][col]]
+
+                heuristic_value += abs(x - row) + abs(y - col)
+
+        return heuristic_value
+
+
+    def __euclidean_distance(self, board):
+        """
+        Calculates the Euclidean distance between each value in current board and the goal board
+        :param board: current state board
+        :return: a floating point representing the Euclidean distance between current
+            board and goal states.
+        """
+        heuristic_value = 0
+
+        for row in range(3):
+            for col in range(3):
+                # Didn't exclude zero as it is position is an important part of
+                # reaching the final goal.
+                x, y = self.__goal_positions[board[row][col]]
+
+                # The square root here ensures optimality, by forcing the straight line distance
+                # and its definition to the heuristic.
+                heuristic_value += sqrt(abs(x - row) ** 2 + abs(y - col) ** 2)
+
+        return heuristic_value
+
+    def a_star(self, initial_board, heuristicType: HeuristicType):
+        """
+        Performs the A* search algorithm using Manhattan or Euclidean distance heuristic.
+        :param initial_board: the initial state of the board.
+        :param heuristicType: determines the type of heuristic used for the algorithm.
+        :return: the dictionary of the shortest path found.
+        """
+        if not self.solvable(initial_board):
+            print("Not solvable")
+            return None
+
+        heuristic_function = None
+
+        if heuristicType == HeuristicType.MANHATTAN_DISTANCE:
+            heuristic_function = self.__manhattan_distance
+        elif heuristicType == HeuristicType.EUCLIDEAN_DISTANCE:
+            heuristic_function = self.__euclidean_distance
+        else:
+            raise ValueError("Invalid heuristic type, can't compute algorithm.")
+
+        initial_tuple = self.convert_to_tuple(initial_board)
+        i, j = self.zero_position(initial_board)
+
+        # Priority queue stores tuples of: (f_cost, g_cost, board, zero_row, zero_col)
+        h_val = heuristic_function(initial_board)
+        pq = [(h_val, 0, initial_board, i, j)]
+
+        # Track g_costs for visited states to find shorter paths if found
+        g_costs = {initial_tuple: 0}
+        path = {initial_tuple: None}
+
+        while pq:
+            f, g, node, r, c = heapq.heappop(pq)
+            node_tuple = self.convert_to_tuple(node)
+
+            if node == self._GOAL:
+                print("Solved")
+
+                return path
+
+            # Skip if we already have a better path.
+            if g > g_costs.get(node_tuple, float('inf')):
+                continue
+
+            for neighbour, x, y in self.find_neighbours(node, r, c):
+                neighbour_tuple = self.convert_to_tuple(neighbour)
+                new_g = g + 1
+
+                # Adds better path to the priority queue
+                if new_g < g_costs.get(neighbour_tuple, float('inf')):
+                    g_costs[neighbour_tuple] = new_g
+                    path[neighbour_tuple] = node_tuple
+
+                    f_cost = new_g + heuristic_function(neighbour)
+                    heapq.heappush(pq, (f_cost, new_g, neighbour, x, y))
+
+        return None
