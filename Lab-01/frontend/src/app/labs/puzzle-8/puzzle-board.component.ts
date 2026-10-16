@@ -1,44 +1,65 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { CdkDrag, CdkDropList, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDropList, CdkDragDrop } from '@angular/cdk/drag-drop';
 
 /**
- * The 3x3 board editor. Supports two input modes at once:
- *  - drag a cell onto another cell to swap their positions (CDK drag-drop)
- *  - click a cell's number and type a new value directly
+ * The 3x3 board editor. Supports two input modes:
+ *  - drag one tile onto another to SWAP the two (not a list reorder —
+ *    dragging tile A onto tile H swaps just those two, everything else
+ *    stays put)
+ *  - click a cell to select it, then press a digit (0-8) to replace that
+ *    cell's number immediately — no need to clear it first
  *
- * Manual typing is validated on every keystroke: a cell turns invalid
- * (red outline) if the value isn't 0-8 or duplicates a value already
- * placed elsewhere on the board. The parent is only told the board is
- * valid once the full 0-8 set, no duplicates, is in place.
+ * Drag-and-drop implementation note: this does NOT use one cdkDropList
+ * holding all 9 cells. CDK's built-in sorting is one-dimensional (built
+ * for a vertical/horizontal list) and gets the wrong index when a drag
+ * crosses a row boundary in a grid, which is what caused whole rows to
+ * shift instead of just the two dragged cells. Instead, every cell is its
+ * own single-item cdkDropList, all connected to each other. CDK then does
+ * no sorting/position prediction at all — a drop just reports which list
+ * the drag started in and which one it landed on, and onDrop() swaps
+ * exactly those two values itself. That's what makes it accurate.
+ *
+ * A cell turns invalid (red outline) when its value duplicates another
+ * cell's. The Solve button upstream is disabled until all 9 values are a
+ * valid 0-8 permutation (boardValid), so an in-progress edit disables it
+ * automatically.
  */
 @Component({
   selector: 'app-puzzle-board',
   standalone: true,
-  imports: [CommonModule, FormsModule, CdkDropList, CdkDrag],
+  imports: [CommonModule, CdkDropList, CdkDrag],
   template: `
-    <div cdkDropList class="board" [cdkDropListData]="cells" (cdkDropListDropped)="onDrop($event)">
+    <div class="board">
       <div
         *ngFor="let cell of cells; let i = index"
-        cdkDrag
-        class="cell"
-        [class.cell--blank]="cell.value === 0"
+        cdkDropList
+        [id]="slotId(i)"
+        [cdkDropListConnectedTo]="slotIds"
+        [cdkDropListDisabled]="disabled"
+        class="cell-slot"
+        (cdkDropListDropped)="onDrop($event, i)"
       >
-        <input
-          class="lab-input cell-input"
-          [class.lab-input--invalid]="!cell.valid"
-          type="text"
-          inputmode="numeric"
-          maxlength="1"
-          [ngModel]="cell.display"
-          [disabled]="disabled"
-          (ngModelChange)="onTyped(i, $event)"
-        />
+        <div
+          cdkDrag
+          [cdkDragDisabled]="disabled"
+          tabindex="0"
+          class="cell"
+          [class.cell--blank]="cell.value === 0"
+          [class.cell--invalid]="!cell.valid"
+          [class.cell--selected]="selectedIndex === i && !disabled"
+          (click)="selectCell(i)"
+          (keydown)="onKeyDown(i, $event)"
+        >
+          {{ cell.value }}
+        </div>
       </div>
     </div>
-    <p class="hint" *ngIf="!allValid">
-      Board must contain each of 0–8 exactly once (0 = blank).
+    <p class="hint">
+      Click a tile, then press a number (0–8, 0 = blank) to set it. Drag one tile onto another to swap them.
+    </p>
+    <p class="hint hint--error" *ngIf="!allValid">
+      Board must contain each of 0–8 exactly once.
     </p>
   `,
   styles: [`
@@ -50,42 +71,55 @@ import { CdkDrag, CdkDropList, CdkDragDrop, moveItemInArray } from '@angular/cdk
       width: fit-content;
       margin: 0 auto;
     }
+    .cell-slot {
+      display: flex;
+    }
     .cell {
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 100%;
+      height: 100%;
       background: linear-gradient(160deg, var(--lab-surface-2), var(--lab-bg));
-      border: 1px solid var(--lab-border);
+      border: 2px solid var(--lab-border);
       border-radius: 12px;
       cursor: grab;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--lab-bfs);
+      user-select: none;
+      outline: none;
     }
     .cell--blank {
       opacity: 0.4;
       box-shadow: none;
     }
-    .cell-input {
-      width: 100%;
-      height: 100%;
-      font-size: 2rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--lab-bfs);
+    .cell--selected {
+      border-color: var(--lab-astar);
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.3);
+    }
+    .cell--invalid {
+      border-color: var(--lab-error);
     }
     .hint {
       margin-top: 10px;
-      font-size: 0.85rem;
-      color: var(--lab-error);
+      font-size: 0.8rem;
+      color: var(--lab-text-dim);
       text-align: center;
+    }
+    .hint--error {
+      color: var(--lab-error);
     }
   `],
 })
 export class PuzzleBoardComponent {
+  private static nextUid = 0;
+  private readonly uid = PuzzleBoardComponent.nextUid++;
+
   /** Flat 9-length board from the parent, e.g. [1,2,3,4,5,6,7,8,0]. */
   @Input() set board(value: number[]) {
-    this.cells = value.map((v) => ({ value: v, display: String(v) === '0' ? '0' : String(v), valid: true }));
+    this.cells = value.map((v) => ({ value: v, valid: true }));
     this.revalidateAll();
   }
 
@@ -96,25 +130,49 @@ export class PuzzleBoardComponent {
   @Output() boardChange = new EventEmitter<number[]>();
   @Output() validityChange = new EventEmitter<boolean>();
 
-  cells: { value: number; display: string; valid: boolean }[] = [];
+  cells: { value: number; valid: boolean }[] = [];
   allValid = true;
+  selectedIndex: number | null = null;
 
-  onDrop(event: CdkDragDrop<typeof this.cells>) {
-    if (this.disabled) return;
-    moveItemInArray(this.cells, event.previousIndex, event.currentIndex);
-    this.emit();
+  slotId(i: number): string {
+    return `cell-${this.uid}-${i}`;
   }
 
-  onTyped(index: number, raw: string) {
-    const cleaned = raw.replace(/[^0-8]/g, '').slice(0, 1);
-    const numeric = cleaned === '' ? NaN : Number(cleaned);
+  get slotIds(): string[] {
+    return this.cells.map((_, i) => this.slotId(i));
+  }
 
-    this.cells[index] = {
-      ...this.cells[index],
-      display: cleaned,
-      value: Number.isNaN(numeric) ? -1 : numeric,
-    };
+  selectCell(i: number) {
+    if (this.disabled) return;
+    this.selectedIndex = i;
+  }
 
+  onKeyDown(i: number, event: KeyboardEvent) {
+    if (this.disabled) return;
+    // Only a single digit 0-8 does anything — press it and the cell's
+    // value is replaced right away, no separate clear step.
+    if (/^[0-8]$/.test(event.key)) {
+      event.preventDefault();
+      this.selectedIndex = i;
+      this.cells[i] = { ...this.cells[i], value: Number(event.key) };
+      this.revalidateAll();
+      this.emit();
+    }
+  }
+
+  /** targetIndex = the slot this event fired on (where the drop landed). */
+  onDrop(event: CdkDragDrop<unknown>, targetIndex: number) {
+    if (this.disabled) return;
+
+    const sourceId = event.previousContainer.id;
+    const sourceIndex = this.cells.findIndex((_, i) => this.slotId(i) === sourceId);
+    if (sourceIndex === -1 || sourceIndex === targetIndex) return;
+
+    const temp = this.cells[sourceIndex];
+    this.cells[sourceIndex] = this.cells[targetIndex];
+    this.cells[targetIndex] = temp;
+
+    this.selectedIndex = targetIndex;
     this.revalidateAll();
     this.emit();
   }

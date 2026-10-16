@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 
 import { SolveRequest, SolveResponse, Stats } from './puzzle.models';
 
-const API_BASE = 'http://localhost:8000/api/puzzle';
+const API_BASE = 'http://localhost:8000/lab01';
 
 /**
  * Talks to the puzzle-8 backend. solve() is a plain HTTP call for the
