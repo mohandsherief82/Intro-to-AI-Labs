@@ -1,0 +1,77 @@
+/*
+ * Shared theme for every lab visual. Edit this file once and every lab
+ * (current and future) picks it up automatically — don't duplicate these
+ * values inside a lab's own component CSS.
+ */
+:root {
+  --lab-bg: #0f1115;
+  --lab-surface: #1a1d24;
+  --lab-border: #2a2e37;
+  --lab-text: #e8e9ec;
+  --lab-text-dim: #9aa0ac;
+  --lab-accent: #5b8def;
+  --lab-accent-hover: #4a7adb;
+  --lab-success: #3dd68c;
+  --lab-error: #e5534b;
+
+  --lab-radius: 10px;
+  --lab-gap: 12px;
+  --lab-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.lab-card {
+  background: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--lab-radius);
+  padding: 16px;
+}
+
+.lab-btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--lab-radius);
+  border: 1px solid var(--lab-border);
+  background: var(--lab-accent);
+  color: white;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.lab-btn:hover:not(:disabled) {
+  background: var(--lab-accent-hover);
+}
+
+.lab-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lab-btn--outline {
+  background: transparent;
+  color: var(--lab-text);
+}
+
+.lab-select {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: var(--lab-radius);
+  border: 1px solid var(--lab-border);
+  background: var(--lab-surface);
+  color: var(--lab-text);
+}
+
+.lab-input {
+  font: inherit;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--lab-border);
+  background: var(--lab-bg);
+  color: var(--lab-text);
+  text-align: center;
+}
+
+.lab-input--invalid {
+  border-color: var(--lab-error);
+  outline: 1px solid var(--lab-error);
+}

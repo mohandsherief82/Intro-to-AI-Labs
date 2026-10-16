@@ -1,0 +1,57 @@
+<app-lab-layout title="8-Puzzle Solver" subtitle="BFS · DFS · IDS · A*">
+  <div class="layout">
+    <section class="lab-card board-section">
+      <app-puzzle-board
+        [board]="board"
+        (boardChange)="onBoardChange($event)"
+        (validityChange)="onValidityChange($event)"
+      ></app-puzzle-board>
+    </section>
+
+    <section class="lab-card controls-section">
+      <div class="control-row">
+        <label class="control-label">Response mode</label>
+        <select class="lab-select" [(ngModel)]="responseMode">
+          <option value="full">Full response</option>
+          <option value="stream">Stream (SSE)</option>
+        </select>
+      </div>
+
+      <div class="control-row">
+        <label class="control-label">A* heuristic</label>
+        <select class="lab-select" [(ngModel)]="heuristic">
+          <option [value]="Heuristic.MANHATTAN">Manhattan distance</option>
+          <option [value]="Heuristic.EUCLIDEAN">Euclidean distance</option>
+        </select>
+      </div>
+
+      <div class="button-row">
+        <button class="lab-btn" [disabled]="!boardValid || solving" (click)="solve(Algorithm.BFS)">BFS</button>
+        <button class="lab-btn" [disabled]="!boardValid || solving" (click)="solve(Algorithm.DFS)">DFS</button>
+        <button class="lab-btn" [disabled]="!boardValid || solving" (click)="solve(Algorithm.IDS)">IDS</button>
+        <button class="lab-btn" [disabled]="!boardValid || solving" (click)="solve(Algorithm.ASTAR)">A*</button>
+      </div>
+
+      <p class="status" *ngIf="solving">Solving…</p>
+      <p class="status status--error" *ngIf="error">{{ error }}</p>
+
+      <div class="stats" *ngIf="stats">
+        <div><span>Nodes expanded</span><strong>{{ stats.nodes_expanded }}</strong></div>
+        <div><span>Time</span><strong>{{ stats.time_ms }} ms</strong></div>
+        <div><span>Path length</span><strong>{{ stats.path_length }}</strong></div>
+      </div>
+
+      <div class="steps" *ngIf="solutionPath.length">
+        <label class="control-label">Step through solution</label>
+        <input
+          type="range"
+          [min]="0"
+          [max]="solutionPath.length - 1"
+          [ngModel]="stepIndex"
+          (ngModelChange)="showStep($event)"
+        />
+        <span>{{ stepIndex }} / {{ solutionPath.length - 1 }}</span>
+      </div>
+    </section>
+  </div>
+</app-lab-layout>
