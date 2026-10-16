@@ -31,9 +31,9 @@ src/app/
   app.config.ts                # router + HttpClient providers
 ```
 
-## Guide to reusing for next lab
+## Adding your next lab
 
-1. `src` — new page component (+ sub-components,
+1. `src/app/labs/<lab-name>/` — new page component (+ sub-components,
    service, models as needed), following `labs/puzzle-8/` as the pattern.
 2. Wrap its template in `<app-lab-layout title="..." subtitle="...">`.
 3. Add one entry to `app.routes.ts`.

@@ -32,6 +32,7 @@ import { CdkDrag, CdkDropList, CdkDragDrop, moveItemInArray } from '@angular/cdk
           inputmode="numeric"
           maxlength="1"
           [ngModel]="cell.display"
+          [disabled]="disabled"
           (ngModelChange)="onTyped(i, $event)"
         />
       </div>
@@ -43,35 +44,41 @@ import { CdkDrag, CdkDropList, CdkDragDrop, moveItemInArray } from '@angular/cdk
   styles: [`
     .board {
       display: grid;
-      grid-template-columns: repeat(3, 72px);
-      grid-template-rows: repeat(3, 72px);
-      gap: 8px;
+      grid-template-columns: repeat(3, 108px);
+      grid-template-rows: repeat(3, 108px);
+      gap: 10px;
       width: fit-content;
+      margin: 0 auto;
     }
     .cell {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--lab-bg);
+      background: linear-gradient(160deg, var(--lab-surface-2), var(--lab-bg));
       border: 1px solid var(--lab-border);
-      border-radius: 8px;
+      border-radius: 12px;
       cursor: grab;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
     .cell--blank {
-      opacity: 0.5;
+      opacity: 0.4;
+      box-shadow: none;
     }
     .cell-input {
       width: 100%;
       height: 100%;
-      font-size: 1.4rem;
+      font-size: 2rem;
+      font-weight: 700;
       border: none;
+      border-radius: 12px;
       background: transparent;
-      border-radius: 8px;
+      color: var(--lab-bfs);
     }
     .hint {
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 0.85rem;
       color: var(--lab-error);
+      text-align: center;
     }
   `],
 })
@@ -82,6 +89,9 @@ export class PuzzleBoardComponent {
     this.revalidateAll();
   }
 
+  /** When true (e.g. while an animation is playing), the board is read-only. */
+  @Input() disabled = false;
+
   /** Emits the flat board whenever it changes, with validity. */
   @Output() boardChange = new EventEmitter<number[]>();
   @Output() validityChange = new EventEmitter<boolean>();
@@ -90,6 +100,7 @@ export class PuzzleBoardComponent {
   allValid = true;
 
   onDrop(event: CdkDragDrop<typeof this.cells>) {
+    if (this.disabled) return;
     moveItemInArray(this.cells, event.previousIndex, event.currentIndex);
     this.emit();
   }

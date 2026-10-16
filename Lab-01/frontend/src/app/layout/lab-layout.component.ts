@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
  * updates. Lab-specific content goes through <ng-content>.
  *
  * Usage in a lab page template:
- *   <app-lab-layout title="8-Puzzle Solver" subtitle="BFS / DFS / IDS / A*">
+ *   <app-lab-layout title="8-Puzzle Solver" subtitle="Search algorithm visualizer">
  *     ...lab-specific markup...
  *   </app-lab-layout>
  */
@@ -29,16 +29,21 @@ import { CommonModule } from '@angular/common';
   styles: [`
     .lab-shell {
       min-height: 100vh;
-      background: var(--lab-bg);
+      background: var(--lab-bg-gradient), var(--lab-bg);
       color: var(--lab-text);
       font-family: var(--lab-font);
     }
     .lab-header {
-      padding: 24px 32px 0;
+      padding: 28px 32px 0;
     }
     .lab-header h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.6rem;
+      background: linear-gradient(90deg, var(--lab-bfs), var(--lab-astar));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
     }
     .lab-subtitle {
       margin: 4px 0 0;

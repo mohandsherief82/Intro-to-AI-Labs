@@ -4,47 +4,60 @@
  * values inside a lab's own component CSS.
  */
 :root {
-  --lab-bg: #0f1115;
-  --lab-surface: #1a1d24;
-  --lab-border: #2a2e37;
-  --lab-text: #e8e9ec;
-  --lab-text-dim: #9aa0ac;
-  --lab-accent: #5b8def;
-  --lab-accent-hover: #4a7adb;
-  --lab-success: #3dd68c;
-  --lab-error: #e5534b;
+  --lab-bg: #121126;
+  --lab-bg-gradient: radial-gradient(circle at 15% 0%, #2a1f5e 0%, #121126 45%),
+    radial-gradient(circle at 85% 100%, #1f3a5e 0%, #121126 55%);
+  --lab-surface: #1c1a3a;
+  --lab-surface-2: #241f4d;
+  --lab-border: #38335f;
+  --lab-text: #f3f0fc;
+  --lab-text-dim: #a79fd1;
 
-  --lab-radius: 10px;
+  --lab-accent: #8b5cf6;
+  --lab-accent-hover: #7c3aed;
+  --lab-success: #2dd4a7;
+  --lab-error: #fb5b7a;
+
+  /* one color per algorithm, used for selection state and small accents */
+  --lab-bfs: #38bdf8;
+  --lab-dfs: #34d399;
+  --lab-ids: #fbbf24;
+  --lab-astar: #f472b6;
+
+  --lab-radius: 12px;
   --lab-gap: 12px;
   --lab-font: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .lab-card {
-  background: var(--lab-surface);
+  background: linear-gradient(160deg, var(--lab-surface), var(--lab-surface-2));
   border: 1px solid var(--lab-border);
   border-radius: var(--lab-radius);
-  padding: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 .lab-btn {
   font: inherit;
   font-weight: 600;
-  padding: 8px 16px;
+  padding: 10px 18px;
   border-radius: var(--lab-radius);
   border: 1px solid var(--lab-border);
   background: var(--lab-accent);
   color: white;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
 
 .lab-btn:hover:not(:disabled) {
   background: var(--lab-accent-hover);
+  transform: translateY(-1px);
 }
 
 .lab-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
+  transform: none;
 }
 
 .lab-btn--outline {
@@ -54,7 +67,7 @@
 
 .lab-select {
   font: inherit;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: var(--lab-radius);
   border: 1px solid var(--lab-border);
   background: var(--lab-surface);
@@ -64,7 +77,7 @@
 .lab-input {
   font: inherit;
   padding: 6px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--lab-border);
   background: var(--lab-bg);
   color: var(--lab-text);

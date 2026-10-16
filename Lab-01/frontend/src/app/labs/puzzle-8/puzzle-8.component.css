@@ -1,31 +1,93 @@
 .layout {
   display: flex;
-  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
   flex-wrap: wrap;
+  min-height: calc(100vh - 140px);
 }
 
 .controls-section {
   display: flex;
   flex-direction: column;
-  gap: var(--lab-gap);
-  min-width: 260px;
+  gap: 18px;
+  width: 320px;
+  min-height: 520px;
+  justify-content: flex-start;
+  order: 1;
+}
+
+.board-section {
+  order: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
 }
 
 .control-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .control-label {
   font-size: 0.8rem;
   color: var(--lab-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.button-row {
+.algo-list {
   display: flex;
+  flex-direction: column;
   gap: 8px;
-  flex-wrap: wrap;
+}
+
+.algo-btn {
+  background: var(--lab-surface-2);
+  border: 1px solid var(--lab-border);
+  color: var(--lab-text);
+  text-align: left;
+}
+
+.algo-btn--bfs.algo-btn--selected {
+  background: var(--lab-bfs);
+  color: #06202f;
+  border-color: var(--lab-bfs);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+}
+
+.algo-btn--dfs.algo-btn--selected {
+  background: var(--lab-dfs);
+  color: #06301f;
+  border-color: var(--lab-dfs);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+}
+
+.algo-btn--ids.algo-btn--selected {
+  background: var(--lab-ids);
+  color: #3a2700;
+  border-color: var(--lab-ids);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+
+.algo-btn--astar.algo-btn--selected {
+  background: var(--lab-astar);
+  color: #3a0d27;
+  border-color: var(--lab-astar);
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.25);
+}
+
+.solve-btn {
+  margin-top: 4px;
+  background: linear-gradient(90deg, var(--lab-bfs), var(--lab-astar));
+  border: none;
+  font-size: 1rem;
+}
+
+.replay-btn {
+  margin-top: auto;
 }
 
 .status {
@@ -43,6 +105,9 @@
   flex-direction: column;
   gap: 4px;
   font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: var(--lab-radius);
+  padding: 10px 12px;
 }
 
 .stats div {
@@ -52,8 +117,6 @@
   padding-bottom: 2px;
 }
 
-.steps {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.stats div:last-child {
+  border-bottom: none;
 }

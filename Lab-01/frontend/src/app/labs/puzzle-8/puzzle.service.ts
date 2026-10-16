@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 
-import { SolveRequest, SolveResponse } from './puzzle.models';
+import { SolveRequest, SolveResponse, Stats } from './puzzle.models';
 
 const API_BASE = 'http://localhost:8000/api/puzzle';
 
@@ -21,12 +21,14 @@ export class PuzzleService {
   }
 
   solveStream(req: SolveRequest): {
-    boards$: Subject<number[]>;
-    stats$: Subject<SolveResponse['stats']>;
+    // each board arrives as either a flat 9-array or a 3x3 grid — callers
+    // should run it through flattenBoard() either way.
+    boards$: Subject<number[] | number[][]>;
+    stats$: Subject<Stats>;
     close: () => void;
   } {
-    const boards$ = new Subject<number[]>();
-    const stats$ = new Subject<SolveResponse['stats']>();
+    const boards$ = new Subject<number[] | number[][]>();
+    const stats$ = new Subject<Stats>();
 
     // EventSource is GET-only, so the request body is sent via POST first
     // using fetch, then the readable stream is parsed as SSE by hand.
