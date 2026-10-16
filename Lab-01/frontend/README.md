@@ -1,59 +1,44 @@
-# Frontend
+# lab-frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
+Angular app for the AI-labs visualizers. This project was generated with
+Angular CLI 19 (`ng new`) and already has `@angular/cdk` installed and the
+8-puzzle lab wired in — it's a working starting point, not a template to
+copy from.
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run it
 
 ```bash
-ng generate component component-name
+npm install
+npm start          # ng serve, http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+It expects the backend running at `http://localhost:8000` (from the
+earlier `lab-scaffold.zip` — `uvicorn main:app --reload` inside
+`backend/`). Then visit `http://localhost:4200` here; it redirects
+straight to `/labs/8-puzzle`.
 
-```bash
-ng generate --help
+## Structure
+
+```
+src/app/
+  layout/
+    lab-layout.component.ts   # shared header/shell every lab page uses
+  shared/styles/
+    _lab-theme.css            # shared design tokens, imported once in src/styles.css
+  labs/
+    puzzle-8/                 # this lab's page, board, service, models
+  app.routes.ts                # one route per lab
+  app.config.ts                # router + HttpClient providers
 ```
 
-## Building
+## Guide to reusing for next lab
 
-To build the project run:
+1. `src` — new page component (+ sub-components,
+   service, models as needed), following `labs/puzzle-8/` as the pattern.
+2. Wrap its template in `<app-lab-layout title="..." subtitle="...">`.
+3. Add one entry to `app.routes.ts`.
+4. Need the shared look to change? Edit `shared/styles/_lab-theme.css`
+   once — every lab, including this one, picks it up automatically.
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+See the Angular development guide for how the pieces (components,
+templates, services, routing) work if any of this is unfamiliar.
