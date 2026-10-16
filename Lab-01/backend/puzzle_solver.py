@@ -127,8 +127,58 @@ class PuzzleSolver:
 
 
     def dfs(self, board):
-        # TODO: Implement the DFS algorithm.
-        pass
+        """
+        it runs by exploring max depth, using stack to visit the last
+        neighbour of the node to traverse by depth
+        """
+
+        parent = board
+
+        if not self.solvable(parent):
+            print("Not solvable")
+            return
+
+        i, j = self.zero_position(parent)
+
+
+        s = deque([(parent,None,  i, j)])
+        path = {}
+
+        while (s):
+
+            node, parent_key,  i, j = s.pop()
+
+            key = self.convert_to_tuple(node)
+            if key in path:
+                continue
+
+            path[key] = parent_key
+
+            if node == self._GOAL:
+                track = []
+                cur = self.convert_to_tuple(node)
+
+                while cur is not None:
+                    track.append(cur)
+                    cur = path[cur]
+
+                track.reverse()
+
+                for k in range(len(track)):
+                    self.print_as_matrix(track[k])
+
+                    if k != len(track) - 1:
+                        print('    ↓')
+
+                print(f"total cost = {len(track) - 1}")
+
+                break
+
+
+            for neighbour, x, y in reversed(self.find_neighbours(node, i, j)):
+                    child_key = self.convert_to_tuple(neighbour)
+                    if child_key not in path:
+                        s.append((neighbour, key, x, y))
 
 
     def __dls(self, board, depth, limit, path_dict, visited) -> bool:
