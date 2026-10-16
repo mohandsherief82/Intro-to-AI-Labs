@@ -1,0 +1,15 @@
+/* Global styles. The shared lab theme (colors, card/button/input classes)
+   is imported once here so every lab picks it up automatically. */
+@import 'app/shared/styles/_lab-theme.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--lab-font);
+  background: var(--lab-bg);
+}
