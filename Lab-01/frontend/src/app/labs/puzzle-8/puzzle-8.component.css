@@ -2,27 +2,36 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 32px;
-  flex-wrap: wrap;
+  gap: 28px;
   min-height: calc(100vh - 140px);
 }
 
+/* Invisible, same width as .controls-section, placed on the opposite side
+   of the board. Balances the controls panel's width so the board itself
+   lands dead center on the page instead of center-of-(board+controls). */
+.layout-spacer {
+  order: 1;
+  width: 320px;
+  flex-shrink: 0;
+}
+
+.board-section {
+  order: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
 .controls-section {
+  order: 3;
   display: flex;
   flex-direction: column;
   gap: 18px;
   width: 320px;
   min-height: 520px;
   justify-content: flex-start;
-  order: 2;
-}
-
-.board-section {
-  order: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
+  flex-shrink: 0;
 }
 
 .control-row {
